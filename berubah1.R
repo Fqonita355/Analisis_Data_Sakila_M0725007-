@@ -1,5 +1,0 @@
-jadwal sim:
-- kontrak
-- pendahuluan
--review basis data
--koneksi data dari sql ke r
