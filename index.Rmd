@@ -1,0 +1,62 @@
+---
+title: "Analisis Pengaruh Sales Terhadap Profit Berdasarkan Market Size pada Coffee Chain"
+author: "Fatimah Qonita-M0725007-D"
+date: "`r Sys.Date()`"
+output: html_document
+---
+  > Laporan ini disusun untuk memenuhi tugas mata kuliah Sistem Informasi Manajemen tahun 2026. Fokus utama dari laporan ini adalah melakukan koneksi data menggunakan *R-Markdown* dan menarik *insight* manajerial dari *Coffee Chain* Dataset. Melalui analisis ini, diharapkan kita dapat memahami pola hubungan antar variabel bisnis untuk mendukung pengambilan keputusan yang lebih efektif.\
+
+
+# Insight Data
+Dataset yang digunakan adalah **Coffee Chain Dataset**. *Insight* yang ditarik dari data ini berfokus pada hubungan antara volume penjualan (*Sales*) dengan keuntungan bersih (*Profit*), dan bagaimana hubungan tersebut dipengaruhi oleh ukuran pasar (*Market Size*), yaitu antara *Major Market* dan *Small Market*.
+
+
+# Pemilihan Data
+Data yang dianalisis difokuskan pada variabel **Sales**, **Profit**, dan **Market Size**. Tujuan dari *insight* ini adalah untuk memberikan rekomendasi kepada manajemen terkait efisiensi profitabilitas: apakah pasar yang lebih besar (*Major Market*) selalu menghasilkan tingkat konversi profit yang lebih baik dari setiap penjualannya dibandingkan pasar kecil (*Small Market*).
+```{r}
+#Memanggil library yang dibutuhkan
+library(readxl)
+library(ggplot2)
+library(dplyr)
+
+#IMPORT FILE EXCEL
+coffee_data<-read_excel("Coffee_Chain.xlsx")
+#Mengambil beberapa variabel dari data coffe_chain
+data_analisis <- coffee_data %>% select(`Market Size`, Sales, Profit)
+#Menampilkan 5 baris pertama dari beberapa variabel data yang dipilih
+head(data_analisis)
+```
+# Visualisasi Data
+Untuk melihat sebaran dan pola hubungan antara *Sales* dan *Profit* berdasarkan *Market Size*, digunakan visualisasi *Scatter Plot* dengan penambahan garis regresi (tren).
+```{r}
+#Membuat Scatter Plot Sales vs Profit berdasarkan Market Size
+scatterplot1=ggplot(data_analisis, aes(x = Sales, y = Profit, color = `Market Size`)) +
+  geom_point(alpha = 0.5, size = 2) +
+  geom_smooth(method = "lm", se = FALSE, size = 1) +
+  labs(title = "Hubungan Antara Penjualan (Sales) dan Keuntungan (Profit)",
+       subtitle = "Pengelompokkan Berdasarkan Ukuran Pasar (Market Size)",
+       x = "Total Penjualan (Sales)",
+       y = "Keuntungan (Profit)",
+       color = "Market Size") +
+  theme_minimal() +
+  scale_color_manual(values = c("Major Market" = "darkgreen", "Small Market" = "orange"))
+print(scatterplot1)
+```
+
+Dari grafik *scatter plot* di atas, terlihat jelas bahwa secara umum terdapat tren positif dimana semakin tinggi nilai *Sales*, semakin tinggi *Profit* yang dihasilkan. Garis tren menunjukkan bahwa baik di *Major Market* maupun *Small Market*, penjualannya memberikan dampak positif terhadap keuntungan. Namun, titik-titik data (observasi) pada *Major Market* cenderung mencapai nilai *Sales* dan *Profit* yang lebih tinggi secara nominal dibandingkan *Small Market*.
+
+
+# Analisis Data(Metode Statistika)
+Metode statistika yang digunakan adalah **Regresi Linear Sederhana**. Analisis ini akan mengukur seberapa besar pengaruh variabel *Sales* sebagai prediktor terhadap *Profit* secara keseluruhan.
+```{r}
+#Membuat model regresi linear sederhana
+model_regresi <- lm(Profit ~ Sales, data = data_analisis)
+
+#Menampilkan ringkasan hasil analisis regresi
+summary(model_regresi)
+```
+Berdasarkan *output summary* regresi linear di atas, diperoleh beberapa kesimpulan statistika sebagai berikut:
+
+- **Signifikansi Pengaruh**: Nilai *p-value* untuk variabel *Sales* berada jauh di bawah 0.05 (biasanya tertulis < 2e-16). Hal ini menunjukkan bahwa secara statistik, tingkat penjualan (*Sales*) memiliki pengaruh yang sangat signifikan terhadap keuntungan (*Profit*).
+- **Koefisien Regresi (Estimate)**: Perhatikan nilai pada kolom *Estimate* untuk baris *Sales*. Angka tersebut merepresentasikan peningkatan rata-rata *Profit* untuk setiap penambahan 1 satuan *Sales*. Ini membuktikan bahwa penjualan sukses dikonversi menjadi keuntungan tanpa tergerus habis oleh biaya produksi atau operasional.
+- **Kekuatan Model (R-squared)**: Nilai *Multiple R-squared* mengindikasikan persentase variasi *Profit* yang dapat dijelaskan oleh *Sales*. Semakin tinggi nilainya (mendekati 1), semakin kuat peran volume penjualan dalam menentukan profitabilitas bisnis *Coffee Chain* ini. Sisa persentasenya dipengaruhi oleh variabel lain yang tidak dimasukkan dalam model (seperti *Marketing, COGS*, dll).
